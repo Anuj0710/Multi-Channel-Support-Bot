@@ -3,18 +3,18 @@
 
 """
 
-from langchain.memory import ConversationBufferMemory
-from langchain_commounity.chat_message_histories import ChatMessageHistory
+from langchain_classic.memory import ConversationBufferMemory
+from langchain_community.chat_message_histories import ChatMessageHistory
 
 class SessionMemoryStore:
 
     def __init__(self, window_k : int = 10):
         self._k = window_k
-        self._sessions : dict[str, ConversationBufferWindowMemory] = {}
+        self._sessions : dict[str, ConversationBufferMemory] = {}
     
-    def get_or_create(self, session_id : str) -> ConversationBufferWindowMemory:
+    def get_or_create(self, session_id : str) -> ConversationBufferMemory:
         if session_id not in self._sessions:
-            self._sessions[session_id] = ConversationBufferWindowMemory(
+            self._sessions[session_id] = ConversationBufferMemory(
                 k=self._k,
                 memory_key = "history",
                 return_messages= True,
@@ -45,14 +45,14 @@ class SessionMemoryStore:
             self._ttl_seconds = ttl_seconds
 
         
-        def get_or_create(self,session_id: str)-> ConversationBufferWindowMemory:
+        def get_or_create(self,session_id: str)-> ConversationBufferMemory:
             from langchain_community.chat_message_histories import RedisChatMessageHistory
             history = RedisChatMessageHistory(
                 session_id=session_id,
                 url = self._redis_url,
                 ttl = self._ttl,
             )
-            return ConversationBufferWindowMemory(
+            return ConversationBufferMemory(
                 k=self._window_k,
                 chat_memory = "history",
                 memory_key="history",
