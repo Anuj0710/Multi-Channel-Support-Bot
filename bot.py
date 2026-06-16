@@ -12,24 +12,25 @@ from langchain_core.output_parsers import StrOutputParser
 from langchain_core.runnables import RunnableLambda, RunnablePassthrough
 
 
-from .crm.client import CRMClient
-from .memory.session_store import SessionMemoryStore
-from .channels.normalizer import ChannelNormalizer
-from .chains.order_chain import build_order_chain
-from .chains.refund_chain import build_refund_chain
-from .chains.tech_chain import build_tech_chain
-from .chains.general_chain import build_general_chain
-from .tools.crm_tools import get_crm_tools
+from crm.client import CRMClient
+from memory.session import SessionMemoryStore
+from channel.normalizer import ChannelNormalizer
+from chains.all_chains import build_order_chain, build_refund_chain, build_tech_chain, build_general_chain
+from tools.crm_tools import get_crm_tools
 
 
 load_dotenv()
+import os
+if "HUGGINGFACEHUB_API_TOKEN" not in os.environ and "HUGGINGFACE_API_KEY" in os.environ:
+    os.environ["HUGGINGFACEHUB_API_TOKEN"] = os.environ["HUGGINGFACE_API_KEY"]
 
 def get_llm(temperature : float = 0.3):
-    return HuggingFaceEndpoint(
-        repo_id = "mistralai/Mistral-7B-Instruct-v0.3",
+    endpoint = HuggingFaceEndpoint(
+        repo_id = "meta-llama/Meta-Llama-3-8B-Instruct",
         temperature = temperature,
         max_new_tokens = 512,
     )
+    return ChatHuggingFace(llm=endpoint)
 
 
 # ── Router prompt ─────────────────────────────────────────────────────────────
@@ -85,7 +86,7 @@ class MultiChannelSupportBOt:
         message = self.normalizer.normalize(raw_message, channel)
 
         # 2. Session memory (sliding window of last 10 turns)
-        memory = self.session_store.get_or_create(session_id)
+        history = self.session_store.load_memory(session_id)
 
         # 3. CRM enrichment
         crm_context = {}
@@ -99,13 +100,20 @@ class MultiChannelSupportBOt:
         chain = self._chains.get(intent, self._chains["general"])
         response = await chain.ainvoke({
             "input": message,
-            "history": memory.load_memory_variables({})["history"],
+            "history": history,
             "crm_context": crm_context,
             "channel": channel,
         })
 
         # 6. Persist turn to memory
-        memory.save_context({"input": message}, {"output": response["output"]})
+
+        self.session_store.save_context(
+            session_id=session_id,
+            human_msg=message,
+            ai_msg=response["output"]
+        )
+
+        # 6. Persist turn to memory
 
         return {
             "session_id": session_id,
@@ -118,10 +126,10 @@ class MultiChannelSupportBOt:
     async def _classify_intent(self, message: str, crm_context: dict) -> str:
         """Run LLMRouterChain to classify the message intent."""
         router_chain = ROUTER_PROMPT | self.llm | StrOutputParser()
-        result = await router_chain.arun(
-            input=message,
-            crm_context=str(crm_context),
-        )
+        result = await router_chain.ainvoke({
+            "input": message,
+            "crm_context": str(crm_context),
+        })
         import json, re
         try:
             cleaned = re.search(r"\{.*\}", result, re.DOTALL).group()

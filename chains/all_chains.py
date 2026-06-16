@@ -37,10 +37,10 @@ def build_order_chain(llm: HuggingFaceEndpoint, crm):
     async def run(inputs: dict) -> dict:
         chain = prompt | llm | StrOutputParser()
         output = await chain.ainvoke({
-            "crm_context": str(inputs.get("crm_context", {})),
-            "history": inputs.get("history", []),
-            "channel": inputs.get("channel", "chat"),
             "input": inputs["input"],
+            "crm_context": str(inputs.get("crm_context", {})),
+            "history": inputs.get("history", []),   # ← must be list not string
+            "channel": inputs.get("channel", "chat"),
         })
         return {"output": output, "metadata": {"chain": "order_status"}}
 
@@ -76,10 +76,10 @@ def build_refund_chain(llm: HuggingFaceEndpoint, crm, crm_tools):
     async def run(inputs: dict) -> dict:
         chain = prompt | llm | StrOutputParser()
         output = await chain.ainvoke({
-            "crm_context": str(inputs.get("crm_context", {})),
-            "history": inputs.get("history", []),
-            "channel": inputs.get("channel", "chat"),
             "input": inputs["input"],
+            "crm_context": str(inputs.get("crm_context", {})),
+            "history": inputs.get("history", []),   # ← must be list not string
+            "channel": inputs.get("channel", "chat"),
         })
         # If customer confirmed refund, trigger CRM action
         if any(word in inputs["input"].lower() for word in ["yes", "proceed", "confirm", "go ahead"]):
@@ -89,7 +89,7 @@ def build_refund_chain(llm: HuggingFaceEndpoint, crm, crm_tools):
                 order_id = orders[0]["order_id"]
                 result = await crm.create_refund_request(order_id, "Customer requested via support bot")
                 output += f"\n\n✅ Refund request created: **{result['ticket_id']}** — you'll receive a confirmation email within {result['estimated_days']} business days."
-        return {"output": output, "metadata": {"chain": "refund"}}
+        return {"output": output, "metadata": {"chain": "order_status"}}
 
     return RunnableLambda(run)
 
@@ -120,12 +120,12 @@ def build_tech_chain(llm: HuggingFaceEndpoint):
     async def run(inputs: dict) -> dict:
         chain = prompt | llm | StrOutputParser()
         output = await chain.ainvoke({
-            "crm_context": str(inputs.get("crm_context", {})),
-            "history": inputs.get("history", []),
-            "channel": inputs.get("channel", "chat"),
             "input": inputs["input"],
+            "crm_context": str(inputs.get("crm_context", {})),
+            "history": inputs.get("history", []),   # ← must be list not string
+            "channel": inputs.get("channel", "chat"),
         })
-        return {"output": output, "metadata": {"chain": "tech_support"}}
+        return {"output": output, "metadata": {"chain": "order_status"}}
 
     return RunnableLambda(run)
 
@@ -156,11 +156,11 @@ def build_general_chain(llm: HuggingFaceEndpoint):
     async def run(inputs: dict) -> dict:
         chain = prompt | llm | StrOutputParser()
         output = await chain.ainvoke({
-            "crm_context": str(inputs.get("crm_context", {})),
-            "history": inputs.get("history", []),
-            "channel": inputs.get("channel", "chat"),
             "input": inputs["input"],
+            "crm_context": str(inputs.get("crm_context", {})),
+            "history": inputs.get("history", []),   # ← must be list not string
+            "channel": inputs.get("channel", "chat"),
         })
-        return {"output": output, "metadata": {"chain": "general"}}
+        return {"output": output, "metadata": {"chain": "order_status"}}
 
     return RunnableLambda(run)

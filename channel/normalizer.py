@@ -4,9 +4,9 @@
 
 import re
 
-class chaneelNormalizer:
+class ChannelNormalizer:
 
-    def normalize(self, raw: str, channel: str)-> str:
+    def normalize(self, raw: str, channel: str) -> str:
         sources = {
             "email": self._normalize_email,
             "whatsapp": self._normalize_whatsapp,

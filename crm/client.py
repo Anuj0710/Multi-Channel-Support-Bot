@@ -36,30 +36,30 @@ class Customer:
 
 #DataBase
 
-_MOCK_DB : dict[str, Customer] = {
-    "Cust-01" : Customer(
-        customer_id = "Customer-01",
-        name = "Shivam Singh",
-        email = "shivam05@gmail.com",
+_MOCK_DB: dict[str, Customer] = {
+    "CUST-001": Customer(
+        customer_id="CUST-001",
+        name="Priya Sharma",
+        email="priya@example.com",
         tier="gold",
-        lifetime_value=50000.0,
-        orders = [
-            Order("Ord-44821", "iPhone 14 Pro Max", "Shipped", 120000.0, estimated_delivery= "May 3", tracking_number="IND9928811"),
-            Order("ord-44603","Airpods Pro", "processing", 24999),
+        lifetime_value=245000.0,
+        orders=[
+            Order("ORD-44821", "MacBook Air M3", "shipped",   119999, estimate_delivery="Jun 3", tracking_number="IND9928811"),
+            Order("ORD-44603", "AirPods Pro",    "processing", 24999),
         ],
         open_ticket=[
-            Ticket("TKT-9912", "Iphone Setup issues", "open", "high"),
-            Ticket("TKT-9913", "Refund Request", "closed", "medium"),
-        ]
+            Ticket("TKT-9912", "MacBook setup issue", "open",   "high"),
+            Ticket("TKT-9801", "Refund request",      "closed", "medium"),
+        ],
     ),
-    "Cust-02" : Customer(
-        customer_id = "Customer-02",
-        name = "Anjali Verma",
-        email = "anjali21@gmail.com",
+    "CUST-002": Customer(
+        customer_id="CUST-002",
+        name="Rahul Mehta",
+        email="rahul@example.com",
         tier="standard",
         lifetime_value=12000.0,
         orders=[
-            Order("Ord-44210","Samsung Galaxy S22", "delivered", 70000.0, estimated_delivery= "April 20"),
+            Order("ORD-44210", "iPad Air", "delivered", 59999, estimate_delivery="May 28"),
         ],
         open_ticket=[],
     ),
@@ -81,8 +81,8 @@ class CRMClient:
             "Email": customer.email,
             "Tier": customer.tier,
             "Lifetime_Value": customer.lifetime_value,
-            "Orders" : [self._serialize_order(o) for  o in customer.orders],
-            "Open_Tickets" : [self._serialize_ticket(t) for t in customer.open_ticket],
+            "Orders" : [self._serialize_order(o) for o in customer.orders],
+            "open_ticket" : [self._serialize_ticket(t) for t in customer.open_ticket],
         }
     
     async def get_order(self, order_id : str) -> dict | None:
@@ -115,23 +115,23 @@ class CRMClient:
         print(f"[CRM Notify] {channel.upper()} -> {customer_id}: {message[:60]}..")
 # Serializers
 
-@staticmethod
-def _serialize_order(o: Order) -> dict:
-    return{
-        "order_id": o.order_id,
-        "product": o.product,
-        "status": o.status,
-        "amount": o.amount,
-        "currency": o.currency,
-        "estimated_delivery": o.estimate_delivery,
-        "tracking_number": o.tracking_number,
-    }
+    @staticmethod
+    def _serialize_order(o: Order) -> dict:
+        return{
+            "order_id": o.order_id,
+            "product": o.product,
+            "status": o.status,
+            "amount": o.amount,
+            "currency": o.currency,
+            "estimated_delivery": o.estimate_delivery,
+            "tracking_number": o.tracking_number,
+        }
 
-@staticmethod
-def _serialize_ticket(t: Ticket) -> dict:
-    return{
-        "ticket_id": t.ticket_id,
-        "subject": t.subject,
-        "status": t.status,
-        "priority": t.priority,
-    }
+    @staticmethod
+    def _serialize_ticket(t: Ticket) -> dict:
+        return{
+            "ticket_id": t.ticket_id,
+            "subject": t.subject,
+            "status": t.status,
+            "priority": t.priority,
+        }
