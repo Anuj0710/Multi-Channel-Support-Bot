@@ -55,7 +55,7 @@ cp .env.example .env
 
 ### 3. Run
 ```bash
-uvicorn support_bot.server:app --reload --port 8000
+uvicorn server:app --reload --port 8000
 ```
 
 ---
